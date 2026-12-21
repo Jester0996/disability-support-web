@@ -1,0 +1,139 @@
+
+@use 'sass:map';
+
+// Цветовые темы сайта
+$themes: (
+  light: (
+    'bg': #f7f8f3,
+    'surface': #ffffff,
+    'surface-alt': #edf2eb,
+    'text': #203128,
+    'muted': #586b60,
+    'brand': #19543f,
+    'brand-deep': #123d30,
+    'on-brand': #ffffff,
+    'link': #155d8b,
+    'gold': #78562a,
+    'error': #a52238,
+    'border': #7a8f80,
+    'focus': #075da8,
+    'mark': #f2c36b,
+    'on-mark': #203128,
+    'shadow': rgba(24, 54, 39, 0.10),
+    'shadow-strong': rgba(24, 54, 39, 0.17),
+    'overlay': rgba(12, 35, 26, 0.06)
+  ),
+
+  dark: (
+    'bg': #101a16,
+    'surface': #1b2922,
+    'surface-alt': #24352b,
+    'text': #edf4ee,
+    'muted': #bfcec3,
+    'brand': #8bc9a9,
+    'brand-deep': #a4d9bb,
+    'on-brand': #10241a,
+    'link': #9bd3ff,
+    'gold': #e1bd7d,
+    'error': #ffabb5,
+    'border': #6e8977,
+    'focus': #ffd17b,
+    'mark': #ffd17b,
+    'on-mark': #10241a,
+    'shadow': rgba(0, 0, 0, 0.22),
+    'shadow-strong': rgba(0, 0, 0, 0.38),
+    'overlay': rgba(255, 255, 255, 0.04)
+  ),
+
+  contrast: (
+    'bg': #000000,
+    'surface': #000000,
+    'surface-alt': #111111,
+    'text': #ffffff,
+    'muted': #ffffff,
+    'brand': #ffe45c,
+    'brand-deep': #ffe45c,
+    'on-brand': #000000,
+    'link': #8fe3ff,
+    'gold': #ffe45c,
+    'error': #ffb0b0,
+    'border': #ffffff,
+    'focus': #ffe45c,
+    'mark': #ffe45c,
+    'on-mark': #000000,
+    'shadow': transparent,
+    'shadow-strong': transparent,
+    'overlay': #111111
+  )
+);
+
+// Подключение цветовой темы
+@mixin theme($name, $scheme) {
+  $palette: map.get($themes, $name);
+
+  color-scheme: $scheme;
+
+  @each $key, $value in $palette {
+    --color-#{$key}: #{$value};
+  }
+}
+
+// Светлая тема по умолчанию
+:root {
+  @include theme(light, light);
+
+  --font-body: 'Golos Text Variable', 'Golos Text', system-ui, sans-serif;
+  --font-heading: 'Golos Text Variable', 'Golos Text', system-ui, sans-serif;
+
+  --radius-sm: 0.65rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.4rem;
+  --radius-xl: 1.8rem;
+  --radius-pill: 999px;
+
+  --container-width: 72rem;
+  --container-padding: 1.5rem;
+
+  --transition-fast: 160ms ease;
+  --transition-normal: 240ms ease;
+
+  --shadow-card: 0 8px 28px var(--color-shadow);
+  --shadow-card-hover: 0 16px 40px var(--color-shadow-strong);
+  --shadow-panel: 0 12px 40px var(--color-shadow-strong);
+}
+
+// Автоматическая тёмная тема устройства
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    @include theme(dark, dark);
+  }
+}
+
+// Ручное переключение темы
+:root[data-theme='light'] {
+  @include theme(light, light);
+}
+
+:root[data-theme='dark'] {
+  @include theme(dark, dark);
+}
+
+:root[data-theme='contrast'] {
+  @include theme(contrast, dark);
+}
+
+// Системные настройки повышенной контрастности
+@media (prefers-contrast: more) {
+  :root:not([data-theme='contrast']) {
+    --color-muted: var(--color-text);
+    --color-border: var(--color-text);
+  }
+}
+
+// Снижение прозрачности и теней в режиме принудительных цветов
+@media (forced-colors: active) {
+  :root {
+    --color-shadow: transparent;
+    --color-shadow-strong: transparent;
+  }
+}
